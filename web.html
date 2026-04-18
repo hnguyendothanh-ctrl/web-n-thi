@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Web ôn thi</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f5f5f5;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 30px;
+    background: white;
+}
+
+.menu {
+    margin: 0 15px;
+    cursor: pointer;
+}
+
+.active {
+    color: #2d7df6;
+    border-bottom: 2px solid #2d7df6;
+}
+
+/* BANNER */
+.banner {
+    background: linear-gradient(135deg, #d60000, #8b0000);
+    color: white;
+    padding: 50px 40px;
+}
+
+/* CONTENT */
+.content {
+    display: none;
+    padding: 20px;
+}
+.show {
+    display: block;
+}
+
+/* CARD */
+.card {
+    background: white;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* LOGIN */
+#loginBox {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+/* UPLOAD */
+.upload {
+    margin-bottom: 15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox">
+    <input id="user" placeholder="admin">
+    <input id="pass" type="password" placeholder="123">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- MENU -->
+<div class="header">
+    <div>
+        <span class="menu active" onclick="showPage('tailieu', this)">Tài liệu</span>
+        <span class="menu" onclick="showPage('thithu', this)">Thi thử</span>
+    </div>
+</div>
+
+<!-- BANNER -->
+<div class="banner">
+    <h2>📚 Web ôn thi</h2>
+</div>
+
+<!-- TÀI LIỆU -->
+<div id="tailieu" class="content show">
+    <h3>Tài liệu</h3>
+
+    <div class="upload">
+        <input type="file" id="fileTL">
+        <button onclick="upload('tailieu')">Upload</button>
+    </div>
+
+    <div id="listTL"></div>
+</div>
+
+<!-- THI THỬ -->
+<div id="thithu" class="content">
+    <h3>Thi thử</h3>
+
+    <div class="upload">
+        <input type="file" id="fileTT">
+        <button onclick="upload('thithu')">Upload</button>
+    </div>
+
+    <div id="listTT"></div>
+</div>
+
+<script>
+let isAdmin = false;
+
+// LOGIN
+function login() {
+    let u = document.getElementById("user").value;
+    let p = document.getElementById("pass").value;
+
+    if (u === "admin" && p === "123") {
+        alert("Admin OK");
+        isAdmin = true;
+        document.getElementById("loginBox").style.display = "none";
+        showUpload();
+    } else {
+        alert("Sai");
+    }
+}
+
+// ẨN UPLOAD
+document.querySelectorAll(".upload").forEach(u => {
+    u.style.display = "none";
+});
+
+function showUpload() {
+    document.querySelectorAll(".upload").forEach(u => {
+        u.style.display = "block";
+    });
+}
+
+// CHUYỂN TAB
+function showPage(id, el) {
+    document.querySelectorAll(".content").forEach(c => c.classList.remove("show"));
+    document.getElementById(id).classList.add("show");
+
+    document.querySelectorAll(".menu").forEach(m => m.classList.remove("active"));
+    el.classList.add("active");
+}
+
+// DATA
+let data = JSON.parse(localStorage.getItem("files")) || {
+    tailieu: [],
+    thithu: []
+};
+
+// UPLOAD
+function upload(type) {
+    if (!isAdmin) {
+        alert("Chỉ admin upload");
+        return;
+    }
+
+    let input = document.getElementById(type === "tailieu" ? "fileTL" : "fileTT");
+    let file = input.files[0];
+    if (!file) return;
+
+    let reader = new FileReader();
+    reader.onload = function(e) {
+        data[type].push({
+            name: file.name,
+            url: e.target.result
+        });
+
+        localStorage.setItem("files", JSON.stringify(data));
+        render();
+    };
+
+    reader.readAsDataURL(file);
+}
+
+// HIỂN THỊ
+function render() {
+    document.getElementById("listTL").innerHTML = "";
+    document.getElementById("listTT").innerHTML = "";
+
+    data.tailieu.forEach(f => {
+        document.getElementById("listTL").innerHTML += `
+            <div class="card">
+                ${f.name}
+                <a href="${f.url}" download>Tải</a>
+            </div>
+        `;
+    });
+
+    data.thithu.forEach(f => {
+        document.getElementById("listTT").innerHTML += `
+            <div class="card">
+                ${f.name}
+                <a href="${f.url}" download>Tải</a>
+            </div>
+        `;
+    });
+}
+
+// RUN
+render();
+</script>
+
+</body>
+</html>
+
+   
